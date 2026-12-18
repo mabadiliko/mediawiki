@@ -5,7 +5,7 @@ A Helm chart for deploying [MediaWiki](https://www.mediawiki.org/) to Kubernetes
 ## Install
 
 ```bash
-helm install my-wiki oci://ghcr.io/mabadiliko/helm-charts/mediawiki --version 0.3.0 \
+helm install my-wiki oci://ghcr.io/mabadiliko/mediawiki/mediawiki --version 0.5.0 \
   -f my-values.yaml
 ```
 
@@ -34,7 +34,7 @@ helm install my-wiki ./charts/mediawiki -f my-values.yaml
 ```yaml
 image:
   repository: docker.io/mediawiki   # or your custom image with extensions
-  tag: "1.45"
+  tag: "1.47"
   pullPolicy: IfNotPresent
 ```
 
@@ -143,7 +143,16 @@ localSettings:
   extraPhp: |
     wfLoadSkin( 'Vector' );
     $wgDefaultSkin = "vector";
-    wfLoadExtension( 'DynamicPageList3' );
+    wfLoadExtension( 'DynamicPageList4' );
+```
+
+### Parser
+
+MediaWiki 1.47 uses Parsoid as its default parser. Some extensions do not support it yet (`<dpl>` tags in DynamicPageList4, MagicNoCache and Realnames), so the chart selects the legacy parser:
+
+```yaml
+mediawiki:
+  useParsoidParser: false   # sets $wgUseParsoidParser
 ```
 
 ### Ingress
@@ -167,7 +176,7 @@ ingress:
 
 ### Schema update Job
 
-A Helm hook Job runs `php maintenance/update.php --quick` after every install or upgrade. It uses the same image and volumes as the main deployment. The previous Job is automatically deleted before each run.
+A Helm hook Job runs `php maintenance/update.php --quick --skip-external-dependencies` after every install or upgrade. The last flag is needed because the official 1.47.1 image ships a guzzle version that fails the dependency check in `update.php`. It uses the same image and volumes as the main deployment. The previous Job is automatically deleted before each run.
 
 ```yaml
 job:

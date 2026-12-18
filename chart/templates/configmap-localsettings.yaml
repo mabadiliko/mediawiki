@@ -47,6 +47,8 @@ data:
         'thumbDir' => "{$wgUploadDirectory}/thumb",
     ];
 
+    $wgUseParsoidParser = {{ .Values.mediawiki.useParsoidParser | default false }};
+
     {{- if .Values.localSettings.extraPhp }}
     {{ .Values.localSettings.extraPhp | nindent 4 }}
     {{- end }}

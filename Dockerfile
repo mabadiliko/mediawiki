@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1.7
 # Simplified custom MediaWiki image that bakes in required extensions.
 
-ARG MEDIAWIKI_BASE_IMAGE="docker.io/mediawiki:1.45"
+# 1.47 is an LTS release (supported until November 2029).
+ARG MEDIAWIKI_BASE_IMAGE="docker.io/mediawiki:1.47"
 FROM ${MEDIAWIKI_BASE_IMAGE}
 
 ENV MW_HOME=/var/www/html \

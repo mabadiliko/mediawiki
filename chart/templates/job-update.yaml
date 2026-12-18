@@ -25,7 +25,9 @@ spec:
         - name: update-schema
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["php", "maintenance/update.php", "--quick"]
+          # The official 1.47.1 image ships a guzzle version that fails update.php's dependency check.
+          # Remove --skip-external-dependencies once the base image is fixed.
+          command: ["php", "maintenance/update.php", "--quick", "--skip-external-dependencies"]
           envFrom: []
           {{- if .Values.mediawiki.extraEnv }}
           env:
